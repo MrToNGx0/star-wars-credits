@@ -1,54 +1,57 @@
-# Remotion video
+# 🎥 Star Wars Style Credits for YouTube Supporters
 
-<p align="center">
-  <a href="https://github.com/remotion-dev/logo">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://github.com/remotion-dev/logo/raw/main/animated-logo-banner-dark.apng">
-      <img alt="Animated Remotion Logo" src="https://github.com/remotion-dev/logo/raw/main/animated-logo-banner-light.gif">
-    </picture>
-  </a>
-</p>
+โปรเจคสร้างวิดีโอขอบคุณผู้สนับสนุน (YouTube Members) ด้วย Remotion ในสไตล์ Modern Crawl ที่ลื่นไหลและเป็นมืออาชีพ
 
-Welcome to your Remotion project!
+## ✨ ฟีเจอร์ที่น่าสนใจ
+- **Modern Design:** ใช้ฟอนต์ Montserrat และเอฟเฟกต์แสงเงาที่ทันสมัย
+- **60 FPS Support:** รองรับเฟรมเรตสูงเพื่อความนุ่มนวลสูงสุด
+- **Dynamic Sorting:** จัดลำดับผู้สนับสนุนตามระยะเวลาการเป็นสมาชิก (นานสุดขึ้นก่อน) โดยอัตโนมัติ
+- **Advanced Effects:** Motion Blur, Parallax Stars, และ Fade-in/out Masking
+- **End Screen:** ฉากจบ "THANK YOU" พร้อมข้อความปิดท้ายที่สวยงาม
+- **Dynamic Fetching:** รองรับการดึงข้อมูล JSON จาก URL ภายนอก
 
-## Commands
-
-**Install Dependencies**
-
-```console
-npm i
+## 📂 โครงสร้างโปรเจค (Professional Structure)
+```text
+src/
+├── components/    # UI Components (StarWarsCrawl)
+├── data/          # ข้อมูลผู้สนับสนุน (supporters.ts)
+├── styles/        # CSS Global Styles
+├── types/         # TypeScript Interfaces
+├── Root.tsx       # การตั้งค่า Composition
+└── index.ts       # Entry Point
 ```
 
-**Start Preview**
+## 🚀 วิธีการใช้งาน
 
-```console
+### 1. การแก้ไขข้อมูลผู้สนับสนุน
+คุณสามารถแก้ไขไฟล์ `src/data/supporters.ts` โดยใช้รูปแบบ JSON ของ YouTube Membership:
+```typescript
+{
+  "displayName": "@Name",
+  "profileImageUrl": "https://...",
+  "durationTotal": {
+    "amount": 12,
+    "timeUnit": "SPONSORSHIPS_TIME_UNIT_MONTH"
+  }
+}
+```
+
+### 2. การดูตัวอย่าง (Preview)
+รันคำสั่งเพื่อเปิด Remotion Studio:
+```bash
 npm run dev
 ```
 
-**Render video**
-
-```console
-npx remotion render
+### 3. การ Export วิดีโอ
+สร้างไฟล์วิดีโอ MP4:
+```bash
+npx remotion render StarWarsCredits out/video.mp4
 ```
 
-**Upgrade Remotion**
+## 🛠 การปรับแต่งเพิ่มเติม
+- **ความเร็ว:** ปรับ `durationInFrames` ใน `src/Root.tsx`
+- **พื้นหลัง:** เปลี่ยนไฟล์ `public/background.webp`
+- **สีและฟอนต์:** แก้ไขได้ที่ `src/components/StarWarsCrawl.tsx`
 
-```console
-npx remotion upgrade
-```
-
-## Docs
-
-Get started with Remotion by reading the [fundamentals page](https://www.remotion.dev/docs/the-fundamentals).
-
-## Help
-
-We provide help on our [Discord server](https://discord.gg/6VzzNDwUwV).
-
-## Issues
-
-Found an issue with Remotion? [File an issue here](https://github.com/remotion-dev/remotion/issues/new).
-
-## License
-
-Note that for some entities a company license is needed. [Read the terms here](https://github.com/remotion-dev/remotion/blob/main/LICENSE.md).
+---
+พัฒนาด้วย ❤️ โดยใช้ Remotion

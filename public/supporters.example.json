@@ -1,0 +1,14 @@
+[
+  {
+    "externalChannelId": "EXAMPLE_ID_1",
+    "displayName": "@ExampleUser",
+    "profileImageUrl": "https://yt3.ggpht.com/example/s88-c-k-c0x00ffffff-no-rj",
+    "loyaltyBadge": {
+      "thumbnailUrl": "https://yt3.googleusercontent.com/example_badge"
+    },
+    "durationTotal": {
+      "amount": 12,
+      "timeUnit": "SPONSORSHIPS_TIME_UNIT_MONTH"
+    }
+  }
+]
