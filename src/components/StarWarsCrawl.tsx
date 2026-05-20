@@ -19,45 +19,56 @@ export const StarWarsCrawl: React.FC<StarWarsCrawlProps> = ({
   const [fetchedSupporters, setFetchedSupporters] = useState<
     Supporter[] | null
   >(null);
+  const [isLoading, setIsLoading] = useState(!!dataSourceUrl);
 
   // #5 Dynamic Data Fetching
   useEffect(() => {
     if (dataSourceUrl) {
+      setIsLoading(true);
       fetch(dataSourceUrl)
-        .then((res) => res.json())
-        .then((data) => setFetchedSupporters(data))
-        .catch((err) => console.error("Failed to fetch supporters:", err));
+        .then((res) => {
+          if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
+          return res.json();
+        })
+        .then((data) => {
+          setFetchedSupporters(data);
+          setIsLoading(false);
+        })
+        .catch((err) => {
+          console.error("Failed to fetch supporters:", err);
+          setIsLoading(false);
+        });
     }
   }, [dataSourceUrl]);
 
   const rawSupporters = fetchedSupporters || initialSupporters;
 
   const sortedSupporters = useMemo(() => {
+    if (!rawSupporters.length) return [];
     return [...rawSupporters].sort((a, b) => {
       const getDays = (s: Supporter) => {
         if (!s.durationTotal) return 0;
         const amount = s.durationTotal.amount;
-        if (s.durationTotal.timeUnit.includes("DAY")) return amount;
-        if (s.durationTotal.timeUnit.includes("MONTH")) return amount * 30;
-        if (s.durationTotal.timeUnit.includes("YEAR")) return amount * 365;
+        if (s.durationTotal.timeUnit?.includes("DAY")) return amount;
+        if (s.durationTotal.timeUnit?.includes("MONTH")) return amount * 30;
+        if (s.durationTotal.timeUnit?.includes("YEAR")) return amount * 365;
         return amount;
       };
       return getDays(b) - getDays(a);
     });
   }, [rawSupporters]);
 
-  // Crawl animation (ends around 85% of total duration)
+  // Crawl animation
   const crawlEndTime = durationInFrames * 0.85;
   const translateY = interpolate(
     frame,
     [0, crawlEndTime],
-    [height, -height * 5.5],
+    [height, -height * 6],
     {
       extrapolateRight: "clamp",
     },
   );
 
-  // #2 End Screen Opacity (Fades in after crawl)
   const endScreenOpacity = interpolate(
     frame,
     [crawlEndTime - 30, crawlEndTime + 30],
@@ -70,6 +81,18 @@ export const StarWarsCrawl: React.FC<StarWarsCrawlProps> = ({
 
   const blurAmount = frame > 0 && frame < crawlEndTime ? 0.5 : 0;
   const parallaxY = interpolate(frame, [0, durationInFrames], [0, -400]);
+
+  // Pulse effect calculation for Top 3
+  const pulseScale = interpolate(Math.sin(frame / 10), [-1, 1], [1, 1.1]);
+  const pulseOpacity = interpolate(Math.sin(frame / 10), [-1, 1], [0.4, 0.8]);
+
+  if (isLoading && rawSupporters.length === 0) {
+    return (
+      <AbsoluteFill style={{ backgroundColor: "black", justifyContent: "center", alignItems: "center", color: "white" }}>
+        <h2 style={{ fontFamily: "Montserrat", letterSpacing: 5 }}>LOADING SUPPORTERS...</h2>
+      </AbsoluteFill>
+    );
+  }
 
   return (
     <AbsoluteFill
@@ -108,7 +131,6 @@ export const StarWarsCrawl: React.FC<StarWarsCrawlProps> = ({
         }}
       />
 
-      {/* Main Crawl Container */}
       <div
         style={{
           position: "absolute",
@@ -121,7 +143,7 @@ export const StarWarsCrawl: React.FC<StarWarsCrawlProps> = ({
             "linear-gradient(to bottom, transparent, black 15%, black 85%, transparent)",
           maskImage:
             "linear-gradient(to bottom, transparent, black 15%, black 85%, transparent)",
-          opacity: 1 - endScreenOpacity, // Fade out crawl as end screen appears
+          opacity: 1 - endScreenOpacity,
         }}
       >
         <div
@@ -169,82 +191,144 @@ export const StarWarsCrawl: React.FC<StarWarsCrawlProps> = ({
               alignItems: "center",
             }}
           >
-            {sortedSupporters.map((supporter, i) => (
-              <div
-                key={i}
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  gap: 50,
-                  width: "100%",
-                }}
-              >
-                <div style={{ position: "relative" }}>
-                  <Img
-                    src={supporter.profileImageUrl}
-                    style={{
-                      width: 150,
-                      height: 150,
-                      borderRadius: "50%",
-                      border: "3px solid white",
-                      objectFit: "cover",
-                      boxShadow: "0 0 40px rgba(255, 255, 255, 0.4)",
-                    }}
-                  />
-                  {supporter.loyaltyBadge && (
+            {sortedSupporters.map((supporter, i) => {
+              const isTop3 = i < 3;
+              const isRank1 = i === 0;
+              const rankColor = isRank1 
+                ? "#FFD700" 
+                : i === 1 
+                  ? "#C0C0C0" 
+                  : i === 2 
+                    ? "#CD7F32" 
+                    : "white";
+
+              return (
+                <div
+                  key={i}
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    gap: isTop3 ? 60 : 50,
+                    width: "100%",
+                    transform: `scale(${isTop3 ? 1.15 : 1})`,
+                  }}
+                >
+                  <div style={{ position: "relative" }}>
+                    {isTop3 && (
+                      <div
+                        style={{
+                          position: "absolute",
+                          width: "130%",
+                          height: "130%",
+                          top: "-15%",
+                          left: "-15%",
+                          borderRadius: "50%",
+                          background: `radial-gradient(circle, ${rankColor}88 0%, transparent 70%)`,
+                          filter: "blur(15px)",
+                          opacity: pulseOpacity,
+                          transform: `scale(${pulseScale})`,
+                        }}
+                      />
+                    )}
+                    
                     <Img
-                      src={supporter.loyaltyBadge.thumbnailUrl}
+                      src={supporter.profileImageUrl}
+                      referrerPolicy="no-referrer"
                       style={{
-                        position: "absolute",
-                        bottom: 0,
-                        right: 0,
-                        width: 50,
-                        height: 50,
+                        width: isRank1 ? 180 : 150,
+                        height: isRank1 ? 180 : 150,
                         borderRadius: "50%",
-                        border: "2px solid white",
-                        backgroundColor: "black",
+                        border: `${isTop3 ? "5px" : "3px"} solid ${rankColor}`,
+                        objectFit: "cover",
+                        boxShadow: isTop3 
+                          ? `0 0 50px ${rankColor}66`
+                          : "0 0 40px rgba(255, 255, 255, 0.4)",
+                        zIndex: 2,
+                        position: "relative",
+                        backgroundColor: "#222" 
                       }}
                     />
-                  )}
-                </div>
+                    
+                    {isTop3 && (
+                      <div style={{
+                        position: "absolute",
+                        top: -20,
+                        left: "50%",
+                        transform: "translateX(-50%)",
+                        backgroundColor: rankColor,
+                        color: "black",
+                        padding: "5px 15px",
+                        borderRadius: "20px",
+                        fontSize: 24,
+                        fontWeight: 900,
+                        zIndex: 3,
+                        boxShadow: "0 5px 15px rgba(0,0,0,0.5)"
+                      }}>
+                        RANK {i + 1}
+                      </div>
+                    )}
 
-                <div style={{ textAlign: "left" }}>
-                  <div
-                    style={{
-                      fontSize: 55,
-                      fontWeight: 700,
-                      letterSpacing: "4px",
-                      textShadow: "0 4px 15px rgba(0,0,0,0.8)",
-                    }}
-                  >
-                    {supporter.displayName}
+                    {supporter.loyaltyBadge && (
+                      <Img
+                        src={supporter.loyaltyBadge.thumbnailUrl}
+                        referrerPolicy="no-referrer"
+                        style={{
+                          position: "absolute",
+                          bottom: 0,
+                          right: 0,
+                          width: isRank1 ? 60 : 50,
+                          height: isRank1 ? 60 : 50,
+                          borderRadius: "50%",
+                          border: "2px solid white",
+                          backgroundColor: "black",
+                          zIndex: 4
+                        }}
+                      />
+                    )}
                   </div>
-                  {supporter.durationTotal && (
+
+                  <div style={{ textAlign: "left" }}>
                     <div
                       style={{
-                        fontSize: 30,
-                        opacity: 0.8,
-                        marginTop: 5,
-                        fontWeight: 500,
-                        letterSpacing: "2px",
+                        fontSize: isRank1 ? 70 : 55,
+                        fontWeight: 900,
+                        letterSpacing: "5px",
+                        color: rankColor,
+                        textShadow: isTop3 
+                          ? `0 0 20px ${rankColor}44` 
+                          : "0 4px 15px rgba(0,0,0,0.8)",
                       }}
                     >
-                      Member for {supporter.durationTotal.amount}{" "}
-                      {supporter.durationTotal.timeUnit.includes("MONTH")
-                        ? "months"
-                        : "days"}
+                      {supporter.displayName}
                     </div>
-                  )}
+                    {supporter.durationTotal && (
+                      <div
+                        style={{
+                          fontSize: isRank1 ? 35 : 30,
+                          opacity: 0.9,
+                          marginTop: 5,
+                          fontWeight: 700,
+                          letterSpacing: "2px",
+                          color: isTop3 ? "white" : "rgba(255,255,255,0.7)"
+                        }}
+                      >
+                        🔥 Member for {supporter.durationTotal.amount}{" "}
+                        {supporter.durationTotal.timeUnit?.includes("MONTH")
+                          ? "months"
+                          : "days"}
+                      </div>
+                    )}
+                  </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
           <div style={{ height: 1000 }} />
         </div>
       </div>
 
-      {/* #2 End Screen / CTA */}
+      {/* End Screen / CTA */}
       <AbsoluteFill
         style={{
           display: "flex",
