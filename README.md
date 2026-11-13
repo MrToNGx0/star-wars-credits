@@ -12,28 +12,33 @@
 
 ## 📂 โครงสร้างโปรเจค (Professional Structure)
 ```text
+public/
+├── background.webp           # ภาพพื้นหลังอวกาศ
+├── supporters.example.json   # ตัวอย่างเทมเพลตข้อมูล JSON
+└── supporters.json           # ข้อมูลผู้สนับสนุนจริง (ดึงอัตโนมัติ)
 src/
-├── components/    # UI Components (StarWarsCrawl)
-├── data/          # ข้อมูลผู้สนับสนุน (supporters.ts)
-├── styles/        # CSS Global Styles
-├── types/         # TypeScript Interfaces
-├── Root.tsx       # การตั้งค่า Composition
-└── index.ts       # Entry Point
+├── components/               # UI Components (StarWarsCrawl)
+├── styles/                   # CSS Global Styles
+├── types/                    # TypeScript Interfaces
+├── Root.tsx                  # การตั้งค่า Composition
+└── index.ts                  # Entry Point
 ```
 
 ## 🚀 วิธีการใช้งาน
 
 ### 1. การแก้ไขข้อมูลผู้สนับสนุน
-คุณสามารถแก้ไขไฟล์ `src/data/supporters.ts` โดยใช้รูปแบบ JSON ของ YouTube Membership:
-```typescript
-{
-  "displayName": "@Name",
-  "profileImageUrl": "https://...",
-  "durationTotal": {
-    "amount": 12,
-    "timeUnit": "SPONSORSHIPS_TIME_UNIT_MONTH"
+คุณสามารถแก้ไขไฟล์ `public/supporters.json` โดยใช้รูปแบบ JSON ของ YouTube Membership:
+```json
+[
+  {
+    "displayName": "@Name",
+    "profileImageUrl": "https://...",
+    "durationTotal": {
+      "amount": 12,
+      "timeUnit": "SPONSORSHIPS_TIME_UNIT_MONTH"
+    }
   }
-}
+]
 ```
 
 ### 2. การดูตัวอย่าง (Preview)
